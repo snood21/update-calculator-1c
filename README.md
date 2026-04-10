@@ -1,8 +1,8 @@
 # Калькулятор обновлений 1С
 
-![GitHub Workflow Status](https://github.com/snood21/update_calculator_1c/actions/workflows/build.yml/badge.svg?cacheSeconds=60)
-![License](https://img.shields.io/github/license/snood21/update_calculator_1c?cacheSeconds=60)
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/snood21/update_calculator_1c?cacheSeconds=60)
+![GitHub Workflow Status](https://github.com/snood21/update-calculator-1c/actions/workflows/build.yml/badge.svg?cacheSeconds=60)
+![License](https://img.shields.io/github/license/snood21/update-calculator-1c?cacheSeconds=60)
+![GitHub release (latest by date)](https://img.shields.io/github/v/release/snood21/update-calculator-1c?cacheSeconds=60)
 ![Platform](https://img.shields.io/badge/platform-JavaFX%2021-blueviolet)
 
 
