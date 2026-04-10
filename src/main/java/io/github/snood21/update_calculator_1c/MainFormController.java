@@ -310,7 +310,7 @@ public class MainFormController implements Initializable {
         alert.setTitle("О программе");
         alert.setHeaderText("Калькулятор обновлений 1С");
         TextArea aboutText = new TextArea("""
-                Версия: 1.0.0
+                Версия: 1.0.1
                 Автор: snood21
                 Лицензия: Apache 2.0
                 GitHub: https://github.com/snood21/update_calculator_1c
