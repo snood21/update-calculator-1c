@@ -23,11 +23,12 @@ import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 
 public class UpdateCalculatorApp extends javafx.application.Application {
     private static final String APP_TITLE = "Калькулятор обновлений 1С";
-    private static final String MAIN_FORM_FXML = "mainForm.fxml";
+    private static final String MAIN_FORM_FXML = "/io/github/snood21/update_calculator_1c/forms/mainForm.fxml";
     private static final String ICON_PATH = "/io/github/snood21/update_calculator_1c/icons/icon.png";
 
 
@@ -45,11 +46,15 @@ public class UpdateCalculatorApp extends javafx.application.Application {
             Scene scene = new Scene(fxmlLoader.load());
             stage.setTitle(APP_TITLE);
             stage.setScene(scene);
-            stage.getIcons().add(new Image(getClass().getResourceAsStream(ICON_PATH)));
+
+            InputStream iconStream = getClass().getResourceAsStream(ICON_PATH);
+            if (iconStream != null) {
+                stage.getIcons().add(new Image(iconStream));
+            }
+
             stage.show();
         } catch (IOException e) {
             System.err.println("Ошибка загрузки FXML: " + e.getMessage());
-            e.printStackTrace();
             Platform.exit();
         }
     }

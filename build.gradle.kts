@@ -50,6 +50,15 @@ tasks.withType<Test> {
     useJUnitPlatform()
 }
 
+tasks.processResources {
+    filesMatching("**/application.properties") {
+        expand(
+            "version" to project.version,
+            "vendor" to project.findProperty("vendor")
+        )
+    }
+}
+
 jlink {
     // Уменьшаем размер дистрибутива
     options.set(listOf(

@@ -1,6 +1,5 @@
 # Калькулятор обновлений 1С
 
-![GitHub Workflow Status](https://github.com/snood21/update-calculator-1c/actions/workflows/build.yml/badge.svg?cacheSeconds=60)
 ![License](https://img.shields.io/github/license/snood21/update-calculator-1c?cacheSeconds=60)
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/snood21/update-calculator-1c?cacheSeconds=60)
 ![Platform](https://img.shields.io/badge/platform-JavaFX%2021-blueviolet)
@@ -105,22 +104,38 @@ jpackage все зависимости (включая JavaFX) вшиваютс�
 
 ```plaintext
 update-calculator-1c/
+├── assets/
+│   └── screenshot.png                    # Скриншот для README
 ├── src/
-│   ├── main/
-│   │   ├── java/io/github/snood21/update_calculator_1c/
-│   │   │   ├── Release.java              # Модель обновления
-│   │   │   ├── Version.java              # Обработка версий
-│   │   │   ├── UpdateCalculator.java     # Логика расчёта
-│   │   │   ├── UpdateCalculatorApp.java  # Точка входа JavaFX
-│   │   │   └── MainFormController.java   # FXML-контроллер
-│   │   └── resources
-│   │       ├── icons/                    # Иконки
-│   │       └── mainform.fxml             # JavaFX UI
+│   └── main/
+│       ├── java/
+│       │   ├── module-info.java
+│       │   └── io/github/snood21/update_calculator_1c/
+│       │       ├── controllers/
+│       │       │   └── MainFormController.java   # FXML-контроллер
+│       │       ├── Release.java                  # Модель обновления
+│       │       ├── Version.java                  # Обработка версий
+│       │       ├── UpdateCalculator.java         # Логика расчёта
+│       │       └── UpdateCalculatorApp.java      # Точка входа JavaFX
+│       └── resources/io/github/snood21/update_calculator_1c/
+│           ├── application.properties            # Версия приложения
+│           ├── forms/
+│           │   ├── mainForm.fxml                 # Главная форма
+│           │   └── aboutDialog.fxml              # Диалог "О программе"
+│           ├── icons/
+│           │   ├── icon.png
+│           │   └── icon.ico
+│           └── legal/
+│               ├── LICENSE
+│               └── NOTICE
 ├── build.gradle.kts                      # Скрипт сборки
+├── settings.gradle.kts
+├── gradle.properties                     # Версия и параметры сборки
+├── gradlew / gradlew.bat
 ├── LICENSE                               # Лицензия Apache 2.0
-├── THIRD_PARTY_LICENSES.md               # Сторонние лицензии
-├── README.md                             # Этот файл
-└── .github/workflows/build.yml           # CI через GitHub Actions
+├── NOTICE
+├── THIRD_PARTY_LICENSES.md              # Сторонние лицензии
+└── README.md
 ```
 
 ---
@@ -155,3 +170,10 @@ PR:
 ## Загрузка
 
 Скачайте последнюю версию с [GitHub Releases](https://github.com/snood21/update_calculator_1c/releases)
+
+---
+
+## Поддержать разработчика
+[Boosty](https://boosty.to/snood21/donate)
+
+[Donatty (доступна оплата по СБП)](https://donatty.com/snood21)

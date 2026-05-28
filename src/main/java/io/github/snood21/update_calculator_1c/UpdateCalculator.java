@@ -57,11 +57,16 @@ public class UpdateCalculator {
         }
     }
 
-    private void readExcel(String filePath, int columnVersion, int columnFromVersions) throws IOException, IllegalArgumentException {
-        FileInputStream fis = new FileInputStream(filePath);
-        Workbook workbook = new XSSFWorkbook(fis);
+    private void readExcel(String filePath, int columnVersion, int columnFromVersions, boolean isXlsx) {
+        Workbook workbook;
+        try (FileInputStream fis = new FileInputStream(filePath)) {
+            workbook = isXlsx ? new XSSFWorkbook(fis) : new HSSFWorkbook(fis);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 
         Sheet sheet = workbook.getSheetAt(0); // Первый лист
+        DataFormatter formatter = new DataFormatter();
 
         for (int i = sheet.getFirstRowNum() + 1; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
@@ -78,7 +83,6 @@ public class UpdateCalculator {
                 throw new IllegalArgumentException("Неверный формат таблицы, отсутствует столбец обновляемых версий");
             }
 
-            DataFormatter formatter = new DataFormatter();
             String strVersion = formatter.formatCellValue(cellVersion).trim();
             String strFromVersions = formatter.formatCellValue(cellFromVersions).trim();
 
@@ -115,7 +119,7 @@ public class UpdateCalculator {
         return versions.computeIfAbsent(strVersion, Version::new);
     }
 
-    void FillToVersions() {
+    void fillToVersions() {
         for (Map.Entry<Version, Release> release : releases.entrySet()) {
             for (Map.Entry<Version, Release> releaseFrom : releases.entrySet()) {
                 for (Version fromVersion : releaseFrom.getValue().getFromVersions()) {
@@ -128,35 +132,35 @@ public class UpdateCalculator {
         }
     }
 
-    void FillEmptyReleases() {
+    void fillEmptyReleases() {
         for (Map.Entry<String, Version> entry : versions.entrySet()) {
             if (!releases.containsKey(entry.getValue())) {
                 Release release = new Release(entry.getValue());
 
                 for (Map.Entry<Version, Release> releaseFrom : releases.entrySet()) {
-                    Optional<Version> find_version = releaseFrom.getValue().getFromVersions().stream().filter(v -> v.equals(release.getVersion())).findFirst();
-                    find_version.ifPresent(version -> release.addToVersion(releaseFrom.getValue().getVersion()));
+                    Optional<Version> findVersion = releaseFrom.getValue().getFromVersions().stream().filter(v -> v.equals(release.getVersion())).findFirst();
+                    findVersion.ifPresent(version -> release.addToVersion(releaseFrom.getValue().getVersion()));
                 }
                 releases.put(release.getVersion(), release);
             }
         }
     }
 
-    public void ReadFile(String filePath, int columnVersion, int columnFromVersions) throws IOException, IllegalArgumentException {
+    public void readFile(String filePath, int columnVersion, int columnFromVersions) {
         String extension = getFileExtension(filePath).toLowerCase();
 
         if (extension.equals("xls") || extension.equals("xlsx")) {
             versions.clear();
             releases.clear();
-            readExcel(filePath, columnVersion, columnFromVersions);
-            FillEmptyReleases();
-            FillToVersions();
+            readExcel(filePath, columnVersion, columnFromVersions, extension.equals("xlsx"));
+            fillEmptyReleases();
+            fillToVersions();
         } else {
             throw new IllegalArgumentException("Неподдерживаемое расширение файла: " + extension);
         }
     }
 
-    public Optional<LinkedList<String>> CalculateUpdates(Version firstVersion, Version lastVersion) {
+    public Optional<LinkedList<String>> calculateUpdates(Version firstVersion, Version lastVersion) {
         if (firstVersion.equals(lastVersion)) {
             LinkedList<String> result = new LinkedList<>();
             result.add(firstVersion.toString());
@@ -203,31 +207,35 @@ public class UpdateCalculator {
         return Optional.empty(); // не найдено
     }
 
-    private void saveAsTextFile(ObservableList<String> items, File file) throws IOException {
-        BufferedWriter writer = new BufferedWriter(new FileWriter(file));
-        for (String item : items) {
-            writer.write(item);
-            writer.newLine();
+    private void saveAsTextFile(ObservableList<String> items, File file) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+            for (String item : items) {
+                writer.write(item);
+                writer.newLine();
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
-        writer.close();
     }
 
-    private void saveAsExcel(ObservableList<String> items, File file, boolean isXlsx) throws IOException {
-        Workbook workbook = isXlsx ? new XSSFWorkbook() : new HSSFWorkbook();
-        Sheet sheet = workbook.createSheet("ListView Data");
+    private void saveAsExcel(ObservableList<String> items, File file, boolean isXlsx) {
+        try (Workbook workbook = isXlsx ? new XSSFWorkbook() : new HSSFWorkbook();
+             FileOutputStream fos = new FileOutputStream(file)) {
+            Sheet sheet = workbook.createSheet("ListView Data");
 
-        for (int i = 0; i < items.size(); i++) {
-            Row row = sheet.createRow(i);
-            Cell cell = row.createCell(0);
-            cell.setCellValue(items.get(i));
+            for (int i = 0; i < items.size(); i++) {
+                Row row = sheet.createRow(i);
+                Cell cell = row.createCell(0);
+                cell.setCellValue(items.get(i));
+            }
+
+            workbook.write(fos);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
-
-        FileOutputStream fos = new FileOutputStream(file);
-        workbook.write(fos);
-        workbook.close();
     }
 
-    public void SaveToFile(File file, ObservableList<String> items) throws IOException {
+    public void saveToFile(File file, ObservableList<String> items) {
         if (file != null) {
             String path = file.getAbsolutePath();
 

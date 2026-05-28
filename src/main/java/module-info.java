@@ -22,8 +22,12 @@ module io.github.snood21.update_calculator_1c {
     requires org.apache.poi.poi;
     requires org.apache.poi.ooxml;
 
-    requires org.jetbrains.annotations;      // Аннотации JetBrains
+    requires org.jetbrains.annotations; // Аннотации JetBrains
+
+    requires java.desktop;
 
     opens io.github.snood21.update_calculator_1c to javafx.fxml;
     exports io.github.snood21.update_calculator_1c;
+    exports io.github.snood21.update_calculator_1c.controllers;
+    opens io.github.snood21.update_calculator_1c.controllers to javafx.fxml;
 }

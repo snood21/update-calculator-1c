@@ -14,31 +14,39 @@
  * limitations under the License.
  */
 
-package io.github.snood21.update_calculator_1c;
+package io.github.snood21.update_calculator_1c.controllers;
 
+import io.github.snood21.update_calculator_1c.UpdateCalculator;
+import io.github.snood21.update_calculator_1c.Version;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 
+import java.awt.*;
 import java.io.*;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import java.util.*;
 
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.FileChooser;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 import javafx.stage.Stage;
@@ -60,6 +68,9 @@ public class MainFormController implements Initializable {
     private Label statusLabel;
     @FXML
     private ListView<String> resultListView;
+    private static final String GITHUB_URL = "https://github.com/snood21/update-calculator-1c";
+    private static final String BOOSTY_URL = "https://boosty.to/snood21/donate";
+    private static final String DONATTY_URL = "https://donatty.com/snood21";
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -161,8 +172,8 @@ public class MainFormController implements Initializable {
 
         Task<Void> loadFileTask = new Task<>() {
             @Override
-            protected Void call() throws Exception {
-                UpdateCalculator.getInstance().ReadFile(filePathField.getText(),
+            protected Void call() {
+                UpdateCalculator.getInstance().readFile(filePathField.getText(),
                         columnVersionSpinner.getValue() - 1,
                         columnFromVersionsSpinner.getValue() - 1);
                 List<String> versionStrings = UpdateCalculator.getInstance().getVersions().values().stream()
@@ -196,7 +207,7 @@ public class MainFormController implements Initializable {
         new Thread(loadFileTask).start();
     }
 
-    private Stage getStage(Node control) throws IllegalStateException {
+    private Stage getStage(Node control) {
         if (control != null && control.getScene() != null) {
             return (Stage) control.getScene().getWindow();
         }
@@ -229,7 +240,7 @@ public class MainFormController implements Initializable {
             Task<Optional<LinkedList<String>>> calculateUpdatesTask = new Task<>() {
                 @Override
                 protected Optional<LinkedList<String>> call() {
-                    return UpdateCalculator.getInstance().CalculateUpdates(
+                    return UpdateCalculator.getInstance().calculateUpdates(
                             UpdateCalculator.getInstance().getVersions().get(strFirstVersion),
                             UpdateCalculator.getInstance().getVersions().get(strLastVersion));
                 }
@@ -266,9 +277,14 @@ public class MainFormController implements Initializable {
             return;
         }
 
+        File initialDir = new File(filePathField.getText()).getParentFile();
+        if (initialDir == null || !initialDir.exists()) {
+            initialDir = new File(System.getProperty("user.home"));
+        }
+
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Сохранить файл");
-        fileChooser.setInitialDirectory(new File(filePathField.getText()).getParentFile());
+        fileChooser.setInitialDirectory(initialDir);
 
         FileChooser.ExtensionFilter txtFilter = new FileChooser.ExtensionFilter("Текстовый файл (*.txt)", "*.txt");
         FileChooser.ExtensionFilter xlsxFilter = new FileChooser.ExtensionFilter("Таблица excel (*.xlsx)", "*.xlsx");
@@ -296,44 +312,80 @@ public class MainFormController implements Initializable {
                 file = new File(file.getParent(), fileName + extension);
             }
 
-            try {
-                UpdateCalculator.getInstance().SaveToFile(file, items);
-            } catch (IOException ex) {
-                showErrorDialog("Ошибка сохранения", "Ошибка при сохранении результата в файл", ex.getMessage());
-            }
+            UpdateCalculator.getInstance().saveToFile(file, items);
         }
     }
 
     @FXML
     protected void showAboutDialog() {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/io/github/snood21/update_calculator_1c/forms/aboutDialog.fxml"));
+
+        DialogPane dialogPane;
+        try {
+            dialogPane = loader.load();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        Label versionLabel = (Label) dialogPane.lookup("#versionLabel");
+        versionLabel.setText("Версия: " + getAppVersion());
+
+        Hyperlink githubLink = (Hyperlink) dialogPane.lookup("#githubLink");
+        Hyperlink boostyLink = (Hyperlink) dialogPane.lookup("#boostyLink");
+        Hyperlink donattyLink = (Hyperlink) dialogPane.lookup("#donattyLink");
+
+        githubLink.setOnAction(e -> openUrl(GITHUB_URL));
+        boostyLink.setOnAction(e -> openUrl(BOOSTY_URL));
+        donattyLink.setOnAction(e -> openUrl(DONATTY_URL));
+
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("О программе");
-        alert.setHeaderText("Калькулятор обновлений 1С");
-        TextArea aboutText = new TextArea("""
-                Версия: 1.0.1
-                Автор: snood21
-                Лицензия: Apache 2.0
-                GitHub: https://github.com/snood21/update_calculator_1c
-                """);
-        aboutText.setWrapText(true);
-        aboutText.setEditable(false);
-        aboutText.setMaxWidth(Double.MAX_VALUE);
-        aboutText.setMaxHeight(Double.MAX_VALUE);
-
-        alert.getDialogPane().setContent(aboutText);
+        alert.setHeaderText(null);
+        alert.setDialogPane(dialogPane);
 
         ButtonType licenseButton = new ButtonType("LICENSE");
         ButtonType noticeButton = new ButtonType("NOTICE");
-        alert.getButtonTypes().addAll(licenseButton, noticeButton, ButtonType.CLOSE);
+
+        alert.getButtonTypes().setAll(licenseButton, noticeButton, ButtonType.CLOSE);
 
         Optional<ButtonType> result = alert.showAndWait();
+
         result.ifPresent(button -> {
             if (button == licenseButton) {
-                showLegalFile("/io/github/snood21/update_calculator_1c/legal/LICENSE", "LICENSE");
+                showLegalFile(
+                        "/io/github/snood21/update_calculator_1c/legal/LICENSE",
+                        "LICENSE"
+                );
             } else if (button == noticeButton) {
-                showLegalFile("/io/github/snood21/update_calculator_1c/legal/NOTICE", "NOTICE");
+                showLegalFile(
+                        "/io/github/snood21/update_calculator_1c/legal/NOTICE",
+                        "NOTICE"
+                );
             }
         });
+    }
+
+    private void openUrl(String url) {
+        new Thread(() -> {
+            try {
+                Desktop.getDesktop().browse(new URI(url));
+            } catch (IOException | URISyntaxException | UnsupportedOperationException e) {
+                Platform.runLater(() ->
+                        showErrorDialog("Ошибка открытия браузера", "Ошибка открытия ссылки", e.getMessage())
+                );
+            }
+        }).start();
+    }
+
+    private String getAppVersion() {
+        try (InputStream is = getClass().getResourceAsStream("/io/github/snood21/update_calculator_1c/application.properties")) {
+            if (is == null) return "unknown";
+            Properties props = new Properties();
+            props.load(is);
+            return props.getProperty("version", "unknown");
+        } catch (IOException e) {
+            return "unknown";
+        }
     }
 
     private void showLegalFile(String resourcePath, String title) {
